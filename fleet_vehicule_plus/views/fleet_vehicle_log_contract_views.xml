@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Extend the FORM view of contracts -->
+    <record id="fleet_vehicle_log_contract_form_inherit_plus" model="ir.ui.view">
+        <field name="name">fleet.vehicle.log.contract.form.inherit.plus</field>
+        <field name="model">fleet.vehicle.log.contract</field>
+        <field name="inherit_id" ref="fleet.fleet_vehicle_log_contract_view_form" />
+        <field name="arch" type="xml">
+
+            <!-- Ajouter la valeur résiduelle après le montant mensuel (amount) -->
+            <xpath expr="//field[@name='amount']" position="after">
+                <field name="x_residual_value_ht" />
+                <field name="x_main_levee_done" />
+            </xpath>
+            <xpath expr="//field[@name='ins_ref']" position="attributes">
+                <attribute name="string">N° dossier leasing</attribute>
+            </xpath>
+            <xpath expr="//field[@name='insurer_id']" position="attributes">
+                <attribute name="domain">[('id', 'in', [3699, 5361])]</attribute>
+                <attribute name="string">Société de Leasing</attribute>
+            </xpath>
+            <xpath expr="//label[@for='cost_generated']" position="attributes">
+                <attribute name="string">Mensualité HT</attribute>
+            </xpath>
+            <xpath expr="//field[@name='start_date']" position="attributes">
+                <attribute name="string">Date première mensualité</attribute>
+            </xpath>
+            <xpath expr="//field[@name='expiration_date']" position="attributes">
+                <attribute name="string">Date dernière mensualité</attribute>
+            </xpath>
+            <!-- Fields that are hidden -->
+
+            <xpath expr="//field[@name='user_id']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='cost_subtype_id']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='amount']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='service_ids']/.." position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+
+            <xpath expr="//field[@name='notes']/.." position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Extend the LIST view of contracts -->
+    <record id="fleet_vehicle_log_contract_tree_inherit_plus" model="ir.ui.view">
+        <field name="name">fleet.vehicle.log.contract.tree.inherit.plus</field>
+        <field name="model">fleet.vehicle.log.contract</field>
+        <field name="inherit_id" ref="fleet.fleet_vehicle_log_contract_view_tree" />
+        <field name="arch" type="xml">
+
+            <xpath expr="//field[@name='active']" position="after">
+                <field name="x_residual_value_ht" optional="show" />
+                <field name="x_main_levee_done" optional="hide" />
+            </xpath>
+
+        </field>
+    </record>
+
+</odoo>

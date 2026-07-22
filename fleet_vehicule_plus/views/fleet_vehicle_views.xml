@@ -1,0 +1,265 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ============================================ -->
+    <!-- STEP 1: Disable views we DON'T want         -->
+    <!-- ============================================ -->
+
+    <!-- Disable the search view's extra filters if needed -->
+    <!-- (Usually you keep search, but you can customize) -->
+
+
+    <!-- Disable pivot view -->
+    <record id="fleet.fleet_vehicle_view_pivot" model="ir.ui.view">
+        <field name="active" eval="False" />
+    </record>
+
+    <!-- Disable activity view (if it exists) -->
+    <record id="fleet.fleet_vehicle_view_activity" model="ir.ui.view">
+        <field name="active" eval="False" />
+    </record>
+
+    <!-- ============================================ -->
+    <!-- STEP 2: Override the action's view_mode      -->
+    <!-- ============================================ -->
+
+    <record id="fleet.fleet_vehicle_action" model="ir.actions.act_window">
+        <field name="view_mode">tree,kanban,form</field>
+    </record>
+
+    <!-- Extend the FORM view to add custom fields -->
+    <!-- FORM view -->
+    <!-- FORM view -->
+    <record id="fleet_vehicle_form_inherit_plus" model="ir.ui.view">
+        <field name="name">fleet.vehicle.form.inherit.plus</field>
+        <field name="model">fleet.vehicle</field>
+        <field name="inherit_id" ref="fleet.fleet_vehicle_view_form" />
+        <field name="arch" type="xml">
+
+            <!-- ============================================ -->
+            <!-- Cacher les champs natifs non utilisés        -->
+            <!-- ============================================ -->
+
+            <!-- Hide tag_ids label AND field -->
+            <xpath expr="//label[@for='tag_ids']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='tag_ids']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <!-- Hide co2: hide the label AND the wrapping div -->
+            <xpath expr="//label[@for='co2']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//div[@name='co2']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+
+            <!-- Hide co2_standard: replace it with an invisible version (removes auto-label) -->
+            <xpath expr="//field[@name='co2_standard']" position="replace">
+                <field name="co2_standard" invisible="1" />
+            </xpath>
+            <xpath expr="//field[@name='mobility_card']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='future_driver_id']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='plan_to_change_car']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='next_assignation_date']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='location']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='manager_id']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+
+            <!-- ============================================ -->
+            <!-- Remplacer driver_id par driver_employee_id   -->
+            <!-- ============================================ -->
+            <xpath expr="//field[@name='driver_id']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='driver_id']" position="after">
+                <field name="x_driver_employee_id"
+                    string="Conducteur (Employé)"
+                />
+                <field name="x_driver_civility" string="Civilité" />
+                <field name="x_driver_cin" string="CIN" />
+                <field name="x_driver_permis" string="Permis de conduire" />
+            </xpath>
+
+            <xpath expr="//field[@name='horsepower']" position="attributes">
+                <attribute name="string">Puissance fiscale</attribute>
+            </xpath>
+            <xpath expr="//field[@name='residual_value']" position="attributes">
+                <attribute name="string">Valeur Vénale</attribute>
+            </xpath>
+            <xpath expr="//field[@name='acquisition_date']" position="attributes">
+                <attribute name="string">Date de mise en circulation</attribute>
+            </xpath>
+
+            <!-- Affectation après le conducteur employé -->
+            <xpath expr="//field[@name='x_driver_employee_id']" position="after">
+                <field name="x_affectation_type" />
+                <field name="x_building_site_id"
+                    attrs="{'invisible': [('x_affectation_type', '!=', 'site')], 'required': [('x_affectation_type', '=', 'site')]}"
+                    options="{'no_create': True, 'no_create_edit': True}" />
+            </xpath>
+
+            <!-- Bloc principal d'identification et de suivi -->
+            <xpath expr="//sheet/group" position="before">
+                <group>
+                    <group string="Identification interne">
+                        <field name="x_temp_plate" />
+                        <field name="x_vehicle_age" />
+                    </group>
+                    <group string="Suivi du véhicule">
+                        <field name="x_condition"
+                            decoration-danger="x_condition == 'bad'"
+                            decoration-warning="x_condition == 'average'"
+                            decoration-info="x_condition == 'good'"
+                            decoration-success="x_condition == 'very_good'"
+                            decoration-muted="x_condition == 'to_diagnose'" />
+                        <field name="x_technical_inspection_date" />
+                        <field name="x_disposal_proposal" />
+                    </group>
+                </group>
+            </xpath>
+            <xpath expr="//page[field[@name='description']]" position="attributes">
+                <attribute name="string">Commentaires</attribute>
+            </xpath>
+
+        </field>
+    </record>
+
+    <!-- Hide Vendors page on Vehicle Model form -->
+    <record id="fleet_vehicle_model_form_inherit_plus" model="ir.ui.view">
+        <field name="name">fleet.vehicle.model.form.inherit.plus</field>
+        <field name="model">fleet.vehicle.model</field>
+        <field name="inherit_id" ref="fleet.fleet_vehicle_model_view_form" />
+        <field name="arch" type="xml">
+
+            <xpath expr="//page[@name='vendors']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+
+        </field>
+    </record>
+
+    <!-- TREE view -->
+    <record id="fleet_vehicle_tree_inherit_plus" model="ir.ui.view">
+        <field name="name">fleet.vehicle.tree.inherit.plus</field>
+        <field name="model">fleet.vehicle</field>
+        <field name="inherit_id" ref="fleet.fleet_vehicle_view_tree" />
+        <field name="arch" type="xml">
+
+            <!-- Hide driver_id, show x_driver_employee_id instead (synced via onchange) -->
+            <xpath expr="//field[@name='driver_id']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='driver_id']" position="after">
+                <field name="x_driver_employee_id" string="Conducteur (Employé)" optional="show" />
+                <field name="x_affectation_display" string="Affectation" optional="show" />
+                <field name="x_condition" widget="badge" optional="show"
+                    decoration-danger="x_condition == 'bad'"
+                    decoration-warning="x_condition == 'average'"
+                    decoration-info="x_condition == 'good'"
+                    decoration-success="x_condition == 'very_good'"
+                    decoration-muted="x_condition == 'to_diagnose'" />
+                <field name="x_vehicle_age" optional="hide" />
+                <field name="x_technical_inspection_date" optional="hide" />
+            </xpath>
+
+            <!-- Hide unwanted columns -->
+            <xpath expr="//field[@name='manager_id']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='future_driver_id']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='co2']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='tag_ids']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='contract_state']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+
+            <!-- Make vin_sn visible by default (was optional="hide") -->
+            <xpath expr="//field[@name='vin_sn']" position="attributes">
+                <attribute name="optional">show</attribute>
+            </xpath>
+            <xpath expr="//field[@name='acquisition_date']" position="attributes">
+                <attribute name="string">Date de mise en circulation</attribute>
+                <attribute name="optional">show</attribute>
+            </xpath>
+            <xpath expr="//field[@name='state_id']" position="attributes">
+                <attribute name="optional">show</attribute>
+            </xpath>
+            <!-- Add extra columns after x_technical_inspection_date -->
+            <xpath expr="//field[@name='x_technical_inspection_date']" position="after">
+                <field name="x_temp_plate" optional="show" />
+                <field name="x_disposal_proposal" optional="show" />
+                <field name="x_comment_general" optional="hide" />
+                <field name="fuel_type" optional="show" />
+                <field name="odometer" optional="show" />
+                <field name="net_car_value" string="Valeur d'achat" optional="show" />
+                <field name="residual_value" string="Valeur Vénale" optional="show" />
+                <field name="transmission" optional="show" />
+                <field name="horsepower" string="Puissance fiscale" optional="show" />
+            </xpath>
+
+        </field>
+    </record>
+
+    <!-- SEARCH view -->
+    <record id="fleet_vehicle_search_inherit_plus" model="ir.ui.view">
+        <field name="name">fleet.vehicle.search.inherit.plus</field>
+        <field name="model">fleet.vehicle</field>
+        <field name="inherit_id" ref="fleet.fleet_vehicle_view_search" />
+        <field name="arch" type="xml">
+
+            <xpath expr="//search" position="inside">
+                <field name="x_building_site_id" />
+            </xpath>
+
+            <xpath expr="//filter[@name='available']" position="after">
+                <separator />
+                <filter name="filter_at_parking"
+                    string="Parking (siège)"
+                    domain="[('x_affectation_type', '=', 'parking')]" />
+                <filter name="filter_parking_mg"
+                    string="PARKING MG"
+                    domain="[('x_affectation_type', '=', 'parking_mg')]" />
+                <filter name="filter_on_site"
+                    string="Affecté à un chantier"
+                    domain="[('x_affectation_type', '=', 'site')]" />
+                <separator />
+                <filter name="filter_to_diagnose"
+                    string="À diagnostiquer"
+                    domain="[('x_condition', '=', 'to_diagnose')]" />
+                <filter name="filter_bad_condition"
+                    string="État mauvais"
+                    domain="[('x_condition', '=', 'bad')]" />
+                <separator />
+                <filter name="group_by_affectation_type"
+                    string="Type d'affectation"
+                    context="{'group_by': 'x_affectation_type'}" />
+                <filter name="group_by_building_site"
+                    string="Chantier"
+                    context="{'group_by': 'x_building_site_id'}" />
+                <filter name="group_by_condition"
+                    string="État physique"
+                    context="{'group_by': 'x_condition'}" />
+            </xpath>
+
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="paperformat_authorization" model="report.paperformat">
+        <field name="name">Autorisation Format</field>
+        <field name="default" eval="False" />
+        <field name="format">A4</field>
+        <field name="page_height">0</field>
+        <field name="page_width">0</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">25</field>
+        <field name="margin_bottom">25</field>
+        <field name="margin_left">20</field>
+        <field name="margin_right">20</field>
+        <field name="header_line" eval="False" />
+        <field name="header_spacing">10</field>
+        <field name="dpi">90</field>
+    </record>
+
+    <!-- 2. ENSUITE l'action qui le référence -->
+    <record id="action_report_fleet_authorization" model="ir.actions.report">
+        <field name="name">Autorisation de circulation</field>
+        <field name="model">fleet.vehicle</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">fleet_vehicule_plus.report_fleet_authorization</field>
+        <field name="report_file">fleet_vehicule_plus.report_fleet_authorization</field>
+        <field name="print_report_name">'Autorisation - ' + (object.license_plate or 'vehicule')</field>
+        <field name="binding_model_id" ref="fleet.model_fleet_vehicle" />
+        <field name="binding_type">report</field>
+        <field name="paperformat_id" ref="paperformat_authorization" />
+    </record>
+
+    <template id="report_fleet_authorization">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="vehicle">
+
+                <t t-set="mois_fr"
+                    t-value="['janvier', 'f&#233;vrier', 'mars', 'avril', 'mai', 'juin', 'juillet', 'ao&#251;t', 'septembre', 'octobre', 'novembre', 'd&#233;cembre']" />
+                <t t-set="today" t-value="datetime.date.today()" />
+                <t t-set="civility"
+                    t-value="'Madame' if vehicle.x_driver_civility == 'mrs' else 'Monsieur'" />
+
+                <!-- Déclaration explicite du charset UTF-8 -->
+                <meta charset="utf-8" />
+                <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+
+                <div class="page"
+                    style="font-family: Arial, sans-serif; font-size: 12pt; color: #000000;">
+
+                    <!-- Logo centré -->
+                    <div style="text-align: center; margin-bottom: 8px;">
+                        <img t-if="vehicle.company_id.logo"
+                            t-att-src="image_data_uri(vehicle.company_id.logo)"
+                            style="height: 110px; width: auto;"
+                            alt="CMS" />
+                    </div>
+
+                    <!-- Titre -->
+                    <div style="text-align: center; margin-top: 25px; margin-bottom: 60px;">
+                        <span
+                            style="font-family: Tahoma, sans-serif; font-size: 16pt; letter-spacing: 1.5px;">
+                            Autorisation De Circulation
+                        </span>
+                    </div>
+
+                    <!-- Paragraphe principal -->
+                    <p
+                        style="line-height: 2.0; text-align: justify; text-indent: 1.23cm; margin: 0 0 18px 0;">
+                        <span
+                            style="font-size: 16pt; font-weight: bold; font-style: italic; line-height: 1;">
+                        N</span>ous soussign&#233;s, <strong>Construction Management Services SA</strong>,
+                        ayant son si&#232;ge social &#224; Casablanca, Tour d&#8217;Ivoire 1- Marina
+                        de Casablanca 5<sup>&#232;me</sup> &#233;tage, attestons que, par la
+                        pr&#233;sente nous d&#233;clarons autoriser <t t-esc="civility" /> <strong>
+                            <t t-esc="vehicle.x_driver_employee_id.name or ''" />
+                        </strong>
+                        titulaire de la CIN <strong>N&#176;</strong><strong>
+                            <em>
+                                <t t-esc="vehicle.x_driver_cin or '___________'" />
+                            </em>
+                        </strong> <em>&amp;
+                        du Permis de conduire </em><strong>
+                            <em>
+                                <t t-esc="vehicle.x_driver_permis or '___________'" />
+                            </em>
+                        </strong>
+                        &#224; circuler &#224; bord du v&#233;hicule <t
+                            t-esc="(vehicle.model_id.brand_id.name or '') + ' ' + (vehicle.model_id.name or '')" />
+                        immatricul&#233; sous le num&#233;ro <t
+                            t-esc="vehicle.license_plate or '___________'" />. </p>
+
+                    <!-- Date -->
+                    <p style="line-height: 2.0; margin: 10px 0 0 0;"> Fait &#224; Casablanca, le <t
+                            t-esc="today.strftime('%d')" /> <t t-esc="mois_fr[today.month - 1]" /> <t
+                            t-esc="today.strftime('%Y')" />. </p>
+
+                    <!-- Signature alignée à droite -->
+                    <div style="margin-top: 50px; text-align: right; padding-right: 30px;">
+                        <span
+                            style="font-weight: bold; text-decoration: underline; letter-spacing: 1px;">
+                            LA DIRECTION
+                        </span>
+                    </div>
+
+                </div>
+
+                <!-- Footer fixé en bas avec position absolute -->
+                <div
+                    style="position: fixed; bottom: 0; left: 0; right: 0; text-align: center; font-style: italic; border-top: 1px solid #000000; padding-top: 4px;">
+                    <div style="font-size: 9pt;"> Tour D&#8217;Ivoire 1, Ilot A3, 5<sup>&#232;me</sup>
+                        &#233;tage - Marina de Casablanca&#8211; MAROC </div>
+                    <div style="font-size: 8pt;"> Tel.: 05 29 06 29 29 / 05 29 07 29 29 Fax.: 05 29
+                        08 29 29 - TP : <strong>35423439</strong> : R.C 190387 - IF. 40270628
+                        &#8211; ICE <strong>001564074000019</strong> &#8211;CNSS: <strong>7962419</strong>
+                    </div>
+                </div>
+
+            </t>
+        </t>
+    </template>
+
+</odoo>
