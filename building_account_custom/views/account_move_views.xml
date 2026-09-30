@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="custom_view_account_invoice_search" model="ir.ui.view">
+        <field name="name">account.move.search.building.custom</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="building_account.view_account_invoice_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search//filter[@name='invoice_type_charge']" position="after">
+                <filter string="À vérifier" name="filter_to_check" domain="[('to_check', '=', True)]"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>
