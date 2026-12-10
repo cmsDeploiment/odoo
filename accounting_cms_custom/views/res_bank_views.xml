@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- List view: add Code Swift, Ville, Acronyme -->
+    <record id="view_res_bank_tree_cms_custom" model="ir.ui.view">
+        <field name="name">res.bank.tree.cms.custom</field>
+        <field name="model">res.bank</field>
+        <field name="inherit_id" ref="base.view_res_bank_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='name']" position="after">
+                <field name="if_number" string="Acronyme"/>
+                <field name="swift" string="Code Swift"/>
+                <field name="city" string="Ville"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Search view: search on Code Swift, Ville, Acronyme + group by Ville -->
+    <record id="res_bank_view_search_cms_custom" model="ir.ui.view">
+        <field name="name">res.bank.search.cms.custom</field>
+        <field name="model">res.bank</field>
+        <field name="inherit_id" ref="base.res_bank_view_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='name']" position="after">
+                <field name="if_number" string="Acronyme"/>
+                <field name="swift" string="Code Swift"/>
+                <field name="city" string="Ville"/>
+            </xpath>
+            <xpath expr="//filter[@name='inactive']" position="before">
+                <filter string="Avec Code Swift" name="has_swift" domain="[('swift', '!=', False)]"/>
+                <filter string="Sans Code Swift" name="no_swift" domain="[('swift', '=', False)]"/>
+                <separator/>
+                <filter string="Avec Acronyme" name="has_acronyme" domain="[('if_number', '!=', False)]"/>
+                <filter string="Sans Acronyme" name="no_acronyme" domain="[('if_number', '=', False)]"/>
+                <separator/>
+            </xpath>
+            <xpath expr="//search" position="inside">
+                <group expand="0" string="Regrouper par">
+                    <filter string="Ville" name="group_by_city" context="{'group_by': 'city'}"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>
