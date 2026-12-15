@@ -22,8 +22,9 @@
         <field name="inherit_id" ref="base.res_bank_view_search"/>
         <field name="arch" type="xml">
             <xpath expr="//field[@name='name']" position="after">
-                <field name="if_number" string="Acronyme"/>
-                <field name="swift" string="Code Swift"/>
+                <!-- One search entry matching Acronyme OR Code Swift -->
+                <field name="if_number" string="Acronyme / Code Swift"
+                       filter_domain="['|', ('if_number', 'ilike', self), ('swift', 'ilike', self)]"/>
                 <field name="city" string="Ville"/>
             </xpath>
             <xpath expr="//filter[@name='inactive']" position="before">
