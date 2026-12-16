@@ -21,10 +21,13 @@
         <field name="model">res.bank</field>
         <field name="inherit_id" ref="base.res_bank_view_search"/>
         <field name="arch" type="xml">
+            <!-- One search entry matching Nom OR Acronyme -->
+            <xpath expr="//field[@name='name']" position="attributes">
+                <attribute name="string">Nom / Acronyme</attribute>
+                <attribute name="filter_domain">['|', ('name', 'ilike', self), ('if_number', 'ilike', self)]</attribute>
+            </xpath>
             <xpath expr="//field[@name='name']" position="after">
-                <!-- One search entry matching Acronyme OR Code Swift -->
-                <field name="if_number" string="Acronyme / Code Swift"
-                       filter_domain="['|', ('if_number', 'ilike', self), ('swift', 'ilike', self)]"/>
+                <field name="swift" string="Code Swift"/>
                 <field name="city" string="Ville"/>
             </xpath>
             <xpath expr="//filter[@name='inactive']" position="before">
