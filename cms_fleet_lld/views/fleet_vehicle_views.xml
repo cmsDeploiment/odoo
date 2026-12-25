@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        Formulaire véhicule : champs LLD + visibilité dynamique Achat / LLD.
+        Hérite de la vue de fleet_vehicule_plus ; chaque champ est ciblé par son NOM
+        (pas par sa position) pour résister aux écarts prod / pré-prod.
+    -->
+    <record id="fleet_vehicle_form_inherit_cms_lld" model="ir.ui.view">
+        <field name="name">fleet.vehicle.form.inherit.cms.lld</field>
+        <field name="model">fleet.vehicle</field>
+        <field name="inherit_id" ref="fleet_vehicule_plus.fleet_vehicle_form_inherit_plus" />
+        <field name="arch" type="xml">
+
+            <!-- En-tête : state_id pour les Achat, x_lld_state (statusbar) pour les LLD -->
+            <field name="state_id" position="attributes">
+                <attribute name="attrs">{'invisible': [('x_acquisition_mode', '!=', 'achat')]}</attribute>
+            </field>
+            <field name="state_id" position="after">
+                <field name="x_acquisition_mode" invisible="1" />
+                <field name="x_lld_state" widget="statusbar" options="{'clickable': '1'}"
+                    attrs="{'invisible': [('x_acquisition_mode', '!=', 'lld')]}" />
+            </field>
+
+            <!-- Mode d'acquisition, en tête du bloc « Identification interne » -->
+            <field name="x_temp_plate" position="before">
+                <field name="x_acquisition_mode" widget="radio" options="{'horizontal': true}" />
+            </field>
+
+            <!-- Conducteur : date d'attribution, fonction -->
+            <field name="x_driver_permis" position="after">
+                <field name="x_attribution_date" />
+            </field>
+            <field name="x_affectation_type" position="before">
+                <field name="x_driver_job_id" />
+            </field>
+
+            <!-- Ville du chantier (LLD uniquement) -->
+            <field name="x_building_site_id" position="after">
+                <field name="x_site_city"
+                    attrs="{'invisible': ['|', ('x_acquisition_mode', '!=', 'lld'), ('x_building_site_id', '=', False)]}" />
+            </field>
+
+            <!-- Groupe « Contrat LLD » : related lecture seule, la donnée reste sur le contrat -->
+            <xpath expr="//field[@name='vin_sn']/../.." position="after">
+                <group string="Contrat LLD" name="lld_contract"
+                    attrs="{'invisible': [('x_acquisition_mode', '!=', 'lld')]}">
+                    <group>
+                        <field name="x_active_contract_id" />
+                        <field name="x_contract_insurer_id" />
+                        <field name="x_contract_ref" />
+                        <field name="x_contract_rent" />
+                    </group>
+                    <group>
+                        <field name="x_contract_start" />
+                        <field name="x_contract_end" />
+                        <field name="x_contract_duration" />
+                        <field name="x_contract_km" />
+                    </group>
+                </group>
+            </xpath>
+
+            <!-- ===== Champs ACHAT : masqués pour les LLD (aucune obligation ajoutée) ===== -->
+            <field name="acquisition_date" position="attributes">
+                <!-- conserve la condition native (vehicle_type != car) -->
+                <attribute name="attrs">{'invisible': ['|', ('vehicle_type', '!=', 'car'), ('x_acquisition_mode', '=', 'lld')]}</attribute>
+            </field>
+            <field name="first_contract_date" position="attributes">
+                <attribute name="attrs">{'invisible': [('x_acquisition_mode', '=', 'lld')]}</attribute>
+            </field>
+            <field name="car_value" position="attributes">
+                <attribute name="attrs">{'invisible': [('x_acquisition_mode', '=', 'lld')]}</attribute>
+            </field>
+            <field name="net_car_value" position="attributes">
+                <attribute name="attrs">{'invisible': [('x_acquisition_mode', '=', 'lld')]}</attribute>
+            </field>
+            <field name="residual_value" position="attributes">
+                <attribute name="attrs">{'invisible': [('x_acquisition_mode', '=', 'lld')]}</attribute>
+            </field>
+            <!-- le groupe natif « Contract » (parent de first_contract_date), pour ne pas laisser un titre vide -->
+            <xpath expr="//field[@name='first_contract_date']/.." position="attributes">
+                <attribute name="attrs">{'invisible': [('x_acquisition_mode', '=', 'lld')]}</attribute>
+            </xpath>
+            <field name="x_vehicle_age" position="attributes">
+                <attribute name="attrs">{'invisible': [('x_acquisition_mode', '=', 'lld')]}</attribute>
+            </field>
+            <field name="x_disposal_proposal" position="attributes">
+                <attribute name="attrs">{'invisible': [('x_acquisition_mode', '=', 'lld')]}</attribute>
+            </field>
+        </field>
+    </record>
+
+    <!-- Liste : badge Achat / LLD -->
+    <record id="fleet_vehicle_tree_inherit_cms_lld" model="ir.ui.view">
+        <field name="name">fleet.vehicle.tree.inherit.cms.lld</field>
+        <field name="model">fleet.vehicle</field>
+        <field name="inherit_id" ref="fleet_vehicule_plus.fleet_vehicle_tree_inherit_plus" />
+        <field name="arch" type="xml">
+            <field name="x_driver_employee_id" position="before">
+                <field name="x_acquisition_mode" widget="badge" optional="show"
+                    decoration-info="x_acquisition_mode == 'lld'"
+                    decoration-muted="x_acquisition_mode == 'achat'" />
+            </field>
+            <!-- Colonnes affichées par défaut : Plaque, Modèle, Achat/LLD, Conducteur (Employé), Affectation,
+                 État physique, Carburant, Dernier relevé km, Puissance fiscale, État. Les autres restent
+                 disponibles via le menu des colonnes optionnelles. -->
+            <field name="x_temp_plate" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </field>
+            <field name="x_disposal_proposal" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </field>
+            <field name="net_car_value" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </field>
+            <field name="residual_value" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </field>
+            <field name="transmission" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </field>
+            <field name="vin_sn" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </field>
+            <field name="acquisition_date" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </field>
+        </field>
+    </record>
+
+    <!-- Recherche : filtres et regroupement Achat / LLD -->
+    <record id="fleet_vehicle_search_inherit_cms_lld" model="ir.ui.view">
+        <field name="name">fleet.vehicle.search.inherit.cms.lld</field>
+        <field name="model">fleet.vehicle</field>
+        <field name="inherit_id" ref="fleet_vehicule_plus.fleet_vehicle_search_inherit_plus" />
+        <field name="arch" type="xml">
+            <filter name="filter_to_diagnose" position="before">
+                <filter name="filter_achat" string="Achat"
+                    domain="[('x_acquisition_mode', '=', 'achat')]" />
+                <filter name="filter_lld" string="LLD"
+                    domain="[('x_acquisition_mode', '=', 'lld')]" />
+                <separator />
+            </filter>
+            <filter name="group_by_condition" position="before">
+                <filter name="group_by_acquisition_mode"
+                    string="Achat / LLD"
+                    context="{'group_by': 'x_acquisition_mode'}" />
+            </filter>
+        </field>
+    </record>
+</odoo>

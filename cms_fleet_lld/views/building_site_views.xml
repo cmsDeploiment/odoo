@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Ville du chantier (affichée en lecture seule sur la fiche véhicule LLD) -->
+    <record id="building_site_form_inherit_cms_fleet_lld" model="ir.ui.view">
+        <field name="name">building.site.form.inherit.cms.fleet.lld</field>
+        <field name="model">building.site</field>
+        <field name="inherit_id" ref="building.building_site_form_view" />
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='site_info_orders']/field[@name='partner_id']" position="after">
+                <field name="x_city" />
+            </xpath>
+        </field>
+    </record>
+</odoo>
