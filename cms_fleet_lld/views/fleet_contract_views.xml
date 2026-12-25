@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Contrat : durée et kilométrage contractuels, sociétés de leasing LLD -->
+    <record id="fleet_vehicle_log_contract_form_inherit_cms_lld" model="ir.ui.view">
+        <field name="name">fleet.vehicle.log.contract.form.inherit.cms.lld</field>
+        <field name="model">fleet.vehicle.log.contract</field>
+        <field name="inherit_id" ref="fleet_vehicule_plus.fleet_vehicle_log_contract_form_inherit_plus" />
+        <field name="arch" type="xml">
+            <field name="x_main_levee_done" position="after">
+                <field name="x_duree_mois" />
+                <field name="x_km_contractuel" />
+            </field>
+            <!-- élargit le domaine de fleet_vehicule_plus [3699, 5361] aux tiers LLD WAFA LLD (3698) et CHAABI LLD (5364) -->
+            <field name="insurer_id" position="attributes">
+                <attribute name="domain">[('id', 'in', [3699, 5361, 3698, 5364])]</attribute>
+            </field>
+        </field>
+    </record>
+
+    <record id="fleet_vehicle_log_contract_tree_inherit_cms_lld" model="ir.ui.view">
+        <field name="name">fleet.vehicle.log.contract.tree.inherit.cms.lld</field>
+        <field name="model">fleet.vehicle.log.contract</field>
+        <field name="inherit_id" ref="fleet_vehicule_plus.fleet_vehicle_log_contract_tree_inherit_plus" />
+        <field name="arch" type="xml">
+            <field name="x_main_levee_done" position="after">
+                <field name="x_duree_mois" optional="hide" />
+                <field name="x_km_contractuel" optional="hide" />
+            </field>
+        </field>
+    </record>
+</odoo>
